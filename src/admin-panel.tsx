@@ -10,6 +10,7 @@ export type Vista = 'pedidos' | 'quejas' | 'encuestas'
 type Pedido = {
   id: string
   created_at: string
+  sucursal: string | null
   empresa: string
   telefono: string
   tipo_entrega: 'entrega' | 'recoleccion'
@@ -418,6 +419,7 @@ function PedidosTabla({ rows }: { rows: Pedido[] }) {
       <thead>
         <tr>
           <th>Recibido</th>
+          <th>Sucursal</th>
           <th>Empresa</th>
           <th>Contacto</th>
           <th>Entrega</th>
@@ -430,6 +432,7 @@ function PedidosTabla({ rows }: { rows: Pedido[] }) {
         {rows.map((r) => (
           <tr key={r.id}>
             <td data-label="Recibido" className="admin-nowrap">{fmtFecha(r.created_at)}</td>
+            <td data-label="Sucursal">{celdaSucursal(r.sucursal)}</td>
             <td data-label="Empresa"><strong>{r.empresa}</strong></td>
             <td data-label="Contacto"><a href={`tel:${r.telefono}`} className="admin-link">{r.telefono}</a></td>
             <td data-label="Entrega">
