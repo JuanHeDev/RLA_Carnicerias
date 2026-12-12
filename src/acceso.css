@@ -58,6 +58,7 @@
 }
 .acceso-input input {
   flex: 1;
+  width: 0; /* sin esto, el ancho nativo del input desborda la tarjeta en móvil */
   min-width: 0;
   padding: 14px 0;
   border: 0;
