@@ -2316,3 +2316,10 @@
   .suc-card-foto img { transition: none; }
   .suc-card:hover .suc-card-foto img { transform: scale(var(--zoom, 1)); }
 }
+
+.turnstile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 16px;
+}

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
 import type { ComponentChildren } from 'preact'
 import type { IconType } from 'react-icons'
-import { insertRow } from './lib/supabase.ts'
+import { enviarFormulario } from './lib/supabase.ts'
+import { Turnstile } from './turnstile.tsx'
 import {
   FaArrowLeft,
   FaArrowRight,
@@ -457,6 +458,8 @@ function Satisfaction() {
   const [complaintSubmitted, setComplaintSubmitted] = useState(false)
   const [sending, setSending] = useState(false)
   const [surveyError, setSurveyError] = useState('')
+  const [token, setToken] = useState('') // solo hay un modal abierto a la vez
+  const [intento, setIntento] = useState(0)
 
   const openSurvey = () => {
     setShowSurvey(true)
@@ -501,15 +504,15 @@ function Satisfaction() {
   }
 
   const submitComplaint = async () => {
-    if (sending || !validateComplaint()) return
+    if (sending || !token || !validateComplaint()) return
     setSending(true)
     try {
-      await insertRow('quejas', {
+      await enviarFormulario('quejas', {
         tipo: complaintForm.tipo,
         sucursal: complaintForm.sucursal,
         pedido_id: complaintForm.pedido_id.trim() || null,
         detalle: complaintForm.detalle.trim(),
-      })
+      }, token)
       setComplaintSubmitted(true)
       setTimeout(() => closeComplaint(), 3000)
     } catch (err) {
@@ -517,6 +520,7 @@ function Satisfaction() {
       setComplaintErrors(prev => ({ ...prev, detalle: 'No se pudo enviar. Intenta de nuevo.' }))
     } finally {
       setSending(false)
+      setIntento((n) => n + 1)
     }
   }
 
@@ -533,18 +537,18 @@ function Satisfaction() {
   }
 
   const submitSurvey = async () => {
-    if (sending) return
+    if (sending || !token) return
     setSending(true)
     setSurveyError('')
     try {
-      await insertRow('encuestas', {
+      await enviarFormulario('encuestas', {
         q1_rating: answers.q1_rating,
         sucursal: answers.sucursal,
         q2_quality: answers.q2_quality,
         q3_nps: answers.q3_nps,
         q4_improvement: answers.q4_improvement.trim() || null,
         q5_contact: answers.q5_contact.trim() || null,
-      })
+      }, token)
       setSubmitted(true)
       setTimeout(() => closeSurvey(), 3000)
     } catch (err) {
@@ -552,6 +556,7 @@ function Satisfaction() {
       setSurveyError('No se pudo enviar tu opinión. Intenta de nuevo.')
     } finally {
       setSending(false)
+      setIntento((n) => n + 1)
     }
   }
 
@@ -731,6 +736,7 @@ function Satisfaction() {
                     </fieldset>
                   )}
 
+                  {surveyStep === 4 && <Turnstile key={intento} onToken={setToken} />}
                   {surveyError && <p className="pedido-error" role="alert">{surveyError}</p>}
                   <div className="survey-nav">
                     {surveyStep > 1 && (
@@ -744,7 +750,7 @@ function Satisfaction() {
                         Siguiente <FaArrowRight size={18} />
                       </button>
                     ) : (
-                      <button type="button" className="btn-primary" onClick={submitSurvey} disabled={sending}>
+                      <button type="button" className="btn-primary" onClick={submitSurvey} disabled={sending || !token}>
                         Enviar opinión <FaPaperPlane size={18} />
                       </button>
                     )}
@@ -832,6 +838,7 @@ function Satisfaction() {
                           type="text"
                           id="pedido_id"
                           name="pedido_id"
+                          maxLength={50}
                           value={complaintForm.pedido_id}
                           onChange={(e: any) => handleComplaintChange('pedido_id', e.target.value)}
                           placeholder="Opcional: ej. PED-2024-00123"
@@ -847,6 +854,7 @@ function Satisfaction() {
                         <textarea
                           id="detalle"
                           name="detalle"
+                          maxLength={2000}
                           value={complaintForm.detalle}
                           onChange={(e: any) => handleComplaintChange('detalle', e.target.value)}
                           placeholder="Cuéntanos brevemente qué pasó para poder ayudar a resolverlo..."
@@ -862,12 +870,14 @@ function Satisfaction() {
                       </div>
                     </fieldset>
 
+                    <Turnstile key={intento} onToken={setToken} />
+
                     <div className="survey-nav">
                       <button type="button" className="btn-secondary" onClick={closeComplaint}>
                         <FaArrowLeft size={18} />
                         Cancelar
                       </button>
-                      <button type="button" className="btn-primary" onClick={submitComplaint} disabled={sending}>
+                      <button type="button" className="btn-primary" onClick={submitComplaint} disabled={sending || !token}>
                         <FaPaperPlane size={18} />
                         Enviar reporte
                       </button>
@@ -1398,6 +1408,8 @@ export function Pedido() {
   const [step3Errors, setStep3Errors] = useState<Step3Errors>({})
   const [toast, setToast] = useState<Toast | null>(null)
   const [sending, setSending] = useState(false)
+  const [token, setToken] = useState('')
+  const [intento, setIntento] = useState(0)
 
   const showToast = (type: Toast['type'], message: string) => {
     setToast({ type, message })
@@ -1509,14 +1521,14 @@ export function Pedido() {
 
   const handleSubmit = async (e: Event) => {
     e.preventDefault()
-    if (sending) return
+    if (sending || !token) return
     if (!validateStep3()) {
       showToast('error', 'Por favor corrige los errores marcados')
       return
     }
     setSending(true)
     try {
-      await insertRow('pedidos', {
+      await enviarFormulario('pedidos', {
         empresa: step1.empresa.trim(),
         telefono: `+${step1.lada} ${step1.telefono}`,
         tipo_entrega: step1.tipoEntrega,
@@ -1527,13 +1539,14 @@ export function Pedido() {
         ventana_horaria: step3.ventanaHoraria,
         metodo_pago: step3.metodoPago,
         observaciones: step3.observaciones.trim() || null,
-      })
+      }, token)
     } catch (err) {
       console.error(err)
       showToast('error', 'No se pudo enviar el pedido. Intenta de nuevo.')
       return
     } finally {
       setSending(false)
+      setIntento((n) => n + 1)
     }
     showToast('success', 'Pedido enviado correctamente. Te contactaremos pronto.')
     setStep(1 as PedidoStep)
@@ -1581,6 +1594,7 @@ export function Pedido() {
                     type="text"
                     id="empresa"
                     name="empresa"
+                    maxLength={200}
                     value={step1.empresa}
                     onChange={handleStep1Change}
                     required
@@ -1689,6 +1703,7 @@ export function Pedido() {
                   <textarea
                     id="direccion"
                     name="direccion"
+                    maxLength={300}
                     value={step1.direccion}
                     onChange={handleStep1Change}
                     required
@@ -1728,6 +1743,7 @@ export function Pedido() {
                         <td>
                           <input
                             type="text"
+                            maxLength={100}
                             value={p.corte}
                             onChange={(e: any) => handleProductoChange(p.id, 'corte', e.target.value)}
                             placeholder="Ej. Lomo, Pierna, etc"
@@ -1743,6 +1759,7 @@ export function Pedido() {
                         <td>
                           <input
                             type="text"
+                            maxLength={100}
                             value={p.presentacion}
                             onChange={(e: any) => handleProductoChange(p.id, 'presentacion', e.target.value)}
                             placeholder="Ej. Medallones, al vacío"
@@ -1880,6 +1897,7 @@ export function Pedido() {
                 <textarea
                   id="observaciones"
                   name="observaciones"
+                  maxLength={1000}
                   value={step3.observaciones}
                   onChange={handleStep3Change}
                   placeholder="Instrucciones de corte, referencias de entrega, etc."
@@ -1888,6 +1906,8 @@ export function Pedido() {
               </div>
             </fieldset>
           )}
+
+          {step === 3 && <Turnstile key={intento} onToken={setToken} />}
 
           {/* Navegación entre pasos */}
           <div className="pedido-nav">
@@ -1902,7 +1922,7 @@ export function Pedido() {
                 Siguiente <FaArrowRight size={18} />
               </button>
             ) : (
-              <button type="submit" className="btn-primary" disabled={sending}>
+              <button type="submit" className="btn-primary" disabled={sending || !token}>
                 <FaPaperPlane size={18} />
                 Enviar pedido
               </button>
