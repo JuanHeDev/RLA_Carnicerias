@@ -761,7 +761,6 @@ function Satisfaction() {
                   <FaCircleCheck size={64} className="success-icon" />
                   <h3>¡Gracias por tu opinión!</h3>
                   <p>Tu opinión nos ayuda a mejorar cada día.</p>
-                  <p className="success-note">Nos pondremos en contacto si nos dejaste tu WhatsApp.</p>
                 </div>
               )}
             </div>
