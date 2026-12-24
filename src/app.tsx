@@ -163,7 +163,7 @@ const SUCURSALES = [
     telefonos: ['352 522 5092'],
     whatsapp: '352 208 8559',
     qr: 'QR/blvd.png',
-    fachada: 'Fachadas/Fachada_BLVD.png',
+    fachada: 'Fachadas/Fachada_BLVD.jpeg',
     fachadaZoom: 1,
     fachadaOrigen: '50% 50%',
   },
