@@ -40,7 +40,7 @@
   gap: 22px;
   width: max-content;
   padding-left: 22px;
-  animation: proc-marquee 48s linear infinite;
+  animation: proc-marquee 64s linear infinite;
 }
 .proc-track.is-paused,
 .proc-pista:hover .proc-track,

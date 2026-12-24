@@ -184,5 +184,5 @@ select id, 'hidalgo' from auth.users where email = 'hidalgo@ejemplo.com';
 ---
 
 <p align="center">
-  <strong>Carnicerías RLA</strong> · <em>Carne de verdad</em> 🐷
+  <strong>Carnicerías RLA</strong> · <em>Calidad y economía a tu alcance</em> 🐷
 </p>

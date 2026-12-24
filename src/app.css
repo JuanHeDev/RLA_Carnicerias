@@ -121,6 +121,12 @@
   letter-spacing: 0.3px;
 }
 
+/* En el header, Inter: las mayúsculas de RLA se confundían con la serif */
+.header .brand-name {
+  font-family: var(--font-body);
+  font-weight: 700;
+}
+
 .brand-tag {
   font-size: 12px;
   letter-spacing: 0.4px;
@@ -407,7 +413,26 @@
 .hero-logo-img {
   height: 240px;
   width: auto;
-  border-radius: 24px;
+}
+
+.hero-logo-img,
+.footer-logo {
+  transition: transform 0.35s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hero-logo-img:hover,
+.hero-logo-img:focus,
+.footer-logo:hover,
+.footer-brand-link:focus .footer-logo {
+  transform: scale(1.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-logo-img,
+  .footer-logo {
+    transition: none;
+  }
 }
 
 .hero-desc {
@@ -2159,7 +2184,6 @@
 .footer-logo {
   height: 56px;
   width: auto;
-  border-radius: 12px;
 }
 
 .footer-about {
@@ -2209,6 +2233,36 @@
   color: var(--navy);
   border-color: var(--white);
   transform: translateY(-3px);
+}
+
+.footer-whatsapp {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 40px;
+  margin: 40px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer-whatsapp a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--white);
+}
+
+.footer-whatsapp strong {
+  display: block;
+}
+
+.footer-whatsapp a:hover,
+.suc-row a:hover {
+  text-decoration: underline;
+}
+
+.suc-row a {
+  color: inherit;
+  text-decoration: underline;
 }
 
 .footer-bottom {

@@ -32,13 +32,14 @@ import {
   FaTrash,
   FaTruck,
   FaUtensils,
+  FaWhatsapp,
   FaXmark,
 } from 'react-icons/fa6'
 import cerdoImg from './assets/cerdo.webp'
+import logoUrl from './assets/logo.webp'
 // Imágenes servidas desde el bucket público 'imagenes' de Supabase
 const imagenUrl = (archivo: string) =>
   `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/public/imagenes/${archivo}`
-const logoUrl = imagenUrl('logo.jpeg')
 import misionImg from './assets/mision.jpg'
 import visionImg from './assets/vision.jpg'
 import './app.css'
@@ -107,7 +108,7 @@ const VALUES = [
   },
   {
     label: 'Frescura',
-    desc: 'Del frigorífico a tu nevera siempre al día: cada pieza es cortada y empacada en el punto justo.',
+    desc: 'Sacrificamos 3 veces a la semana para tu mesa: carne recién llegada, cortada y empacada en su punto, para que la disfrutes como debe ser.',
     icon: <FaSnowflake size={52} />,
   },
   {
@@ -140,11 +141,15 @@ const JOURNEY = [
   },
 ]
 
+// Números mexicanos a 10 dígitos: wa.me necesita la lada de país (52)
+const whatsappUrl = (n: string) => `https://wa.me/52${n.replace(/\D/g, '')}`
+
 const SUCURSALES = [
   {
     label: 'Sucursal Hidalgo',
     domicilio: 'C. Hidalgo #227, Centro, #59359',
-    telefonos: ['352 522 8000', '352 207 2340'],
+    telefonos: ['352 522 8000'],
+    whatsapp: '352 207 2340',
     qr: 'QR/hidalgo.png',
     fachada: 'Fachadas/Fachada_Hidalgo.jpg',
     // Acercamiento al letrero: la toma general lo deja muy chico
@@ -154,7 +159,8 @@ const SUCURSALES = [
   {
     label: 'Sucursal Boulevard',
     domicilio: 'C. Blvd. Lázaro Cárdenas, Centro, #59300',
-    telefonos: ['352 522 5092', '352 208 8559'],
+    telefonos: ['352 522 5092'],
+    whatsapp: '352 208 8559',
     qr: 'QR/blvd.png',
     fachada: 'Fachadas/Fachada_BLVD.png',
     fachadaZoom: 1,
@@ -163,7 +169,8 @@ const SUCURSALES = [
   {
     label: 'Sucursal Pino Suárez',
     domicilio: 'C. Pino Suárez #187, Centro, #59300',
-    telefonos: ['352 522 7750', '352 208 1764'],
+    telefonos: ['352 522 7750'],
+    whatsapp: '352 208 1764',
     qr: 'QR/pino_suarez.jpeg',
     fachada: 'Fachadas/Fachada_Pino_Suarez.jpg',
     fachadaZoom: 1,
@@ -225,7 +232,7 @@ if (!home && link.label === 'Nosotros') {
           />
           <span className="brand-text">
             <span className="brand-name">Carnicerías RLA</span>
-            <span className="brand-tag">Carne de verdad</span>
+            <span className="brand-tag">Calidad y economía a tu alcance</span>
           </span>
         </a>
 
@@ -281,6 +288,8 @@ function Hero() {
             src={logoUrl}
             alt="Logo Carnicerías RLA"
             className="hero-logo-img"
+            // Enfocable para que el toque en móvil (y el teclado) también lo expanda
+            tabIndex={0}
           />
         </div>
         <p className="hero-desc fade-up" style={{ animationDelay: '240ms' }}>
@@ -1008,6 +1017,8 @@ const PROCESADOS = [
   { nombre: 'Chicharrón prensado', archivo: 'Procesados/Chicharron_Prensado.jpg' },
   { nombre: 'Chicharrón', archivo: 'Procesados/Chicharron.jpg' },
   { nombre: 'Chorizo', archivo: 'Procesados/Chorizo.jpg' },
+  { nombre: 'Chorizo amarrado', archivo: 'Procesados/Chorizo_Amarrado.jpg' },
+  { nombre: 'Carnitas', archivo: 'Productos/Carnitas.jpg' },
   { nombre: 'Chuleta', archivo: 'Procesados/Chuleta.jpg' },
   { nombre: 'Manteca', archivo: 'Procesados/Manteca.jpg' },
   { nombre: 'Pastor', archivo: 'Procesados/Pastor.jpg' },
@@ -1067,7 +1078,8 @@ const PRODUCTOS = [
   'Productos/Productos_2.jpg',
   'Productos/Productos_3.jpg',
   'Productos/Productos_4.jpg',
-  'Productos/Productos_5.jpg',
+  // ?v= evita que se siga viendo la foto anterior en caché; súbelo al reemplazarla
+  'Productos/Productos_5.jpg?v=2',
 ]
 
 function Productos() {
@@ -1112,7 +1124,7 @@ export function Footer() {
               />
               <span className="brand-text">
                 <span className="brand-name">Carnicerías RLA</span>
-                <span className="brand-tag">Carne de verdad</span>
+                <span className="brand-tag">Calidad y economía a tu alcance</span>
               </span>
             </a>
             <p className="footer-about">
@@ -1140,6 +1152,20 @@ export function Footer() {
             </div>
           </div>
         </div>
+
+        <ul className="footer-whatsapp">
+          {SUCURSALES.map((s) => (
+            <li key={s.label}>
+              <a href={whatsappUrl(s.whatsapp)} target="_blank" rel="noreferrer">
+                <FaWhatsapp size={20} />
+                <span>
+                  <strong>{s.label}</strong>
+                  {s.whatsapp}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
 
         <div className="footer-bottom">
           <p>
@@ -1222,6 +1248,17 @@ export function SucursalesPage() {
                           <span>{t}</span>
                         </p>
                       ))}
+                      <p className="suc-row">
+                        <FaWhatsapp size={16} />
+                        <a
+                          href={whatsappUrl(s.whatsapp)}
+                          target="_blank"
+                          rel="noreferrer"
+                          aria-label={`WhatsApp de ${s.label}: ${s.whatsapp}`}
+                        >
+                          {s.whatsapp}
+                        </a>
+                      </p>
                       <img
                         className="suc-qr"
                         src={imagenUrl(s.qr)}
